@@ -196,6 +196,7 @@ legend(
   bty = "n"
 )
 dev.off()
+
 # 圖 1B（進階推薦）：基於 Jaccard 距離的 PCoA 圖（細菌比較基因體標準距離）
 jaccard_dist <- dist(t(y_acc$counts), method = "binary")
 pcoa_res <- cmdscale(jaccard_dist, k = 2, eig = TRUE)
