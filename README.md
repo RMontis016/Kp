@@ -22,7 +22,7 @@ knitr::opts_chunk$set(
 
 * **背景介紹：** 在我們的生活中存在著許多微生物，有些對人體並非有害，則有些會造成人致病，現在最廣為常見的治療法即是用抗生素達到抑制或根治症狀，但也隨著抗生素使用頻率增加，菌株攜帶各種抗藥基因來減少抗藥效果，其中又以六大類型的菌株最為棘手，包含 *Enterococcus faecalis*（資訊圖表標示為 *Enterococcus faecium*）、*Staphylococcus aureus*、*Klebsiella pneumoniae*、*Acinetobacter baumannii*、*Pseudomonas aeruginosa*、*Enterobacter* sp. — 簡稱 **ESKAPE**，他們容易造成集體感染（社區感染與臨床感染）的同時攜帶多種抗藥基因。
 
-![全球 6 大面臨無藥可用抗藥菌（ESKAPE）](images/ESKAPE.png)
+![全球 6 大面臨無藥可用抗藥菌（ESKAPE）](ESKAPE.png)
 
 *(註：請確認 `images/ESKAPE.png` 與您 GitHub 儲存庫中已上傳的 ESKAPE 圖檔路徑及檔名大小寫完全一致)*
 
@@ -49,7 +49,7 @@ knitr::opts_chunk$set(
 
 ## 3. 克雷白氏家族全基因體資料
 
-![NCBI BioProject PRJNA1242982 樣本資訊截圖](images/Sample.png)
+![NCBI BioProject PRJNA1242982 樣本資訊截圖](Sample.png)
 
 *(註：請確認 `images/Sample.png` 與您 GitHub 儲存庫中已上傳的 Sample 圖檔路徑及檔名大小寫完全一致)*
 
