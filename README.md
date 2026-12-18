@@ -102,6 +102,8 @@ targets <- read.delim(
   stringsAsFactors = FALSE
 )[, 1:7]
 colnames(targets) <- c("Assembly", "Level", "WGS", "Chrs", "BioSample", "Strain", "Taxonomy")
+targets
+
 # 清理空白字元，並建立適合 makeContrasts() 使用的簡潔物種代碼
 targets <- targets %>%
   mutate(
@@ -115,6 +117,8 @@ targets <- targets %>%
     )
   )
 rownames(targets) <- targets$Strain
+targets
+
 # 1.2 讀取基因有無矩陣（支援 Roary / Panaroo 輸出的 gene_presence_absence.Rtab）
 rtab_file <- "gene_presence_absence.Rtab"
 if (file.exists(rtab_file)) {
@@ -196,7 +200,10 @@ legend(
   bty = "n"
 )
 dev.off()
-
+cat(">>> 已輸出 Figure1A_PanGenome_MDS.png\n")
+```
+![Figure 1A: MDS Plot of Klebsiella Accessory Genome](Figure1A_PanGenome_MDS.png)
+```
 # 圖 1B（進階推薦）：基於 Jaccard 距離的 PCoA 圖（細菌比較基因體標準距離）
 jaccard_dist <- dist(t(y_acc$counts), method = "binary")
 pcoa_res <- cmdscale(jaccard_dist, k = 2, eig = TRUE)
@@ -221,10 +228,12 @@ legend(
   bty = "n"
 )
 dev.off()
-cat(">>> 已輸出 Figure1A_PanGenome_MDS.png 與 Figure1B_PanGenome_Jaccard_PCoA.png\n")
+cat(">>> 已輸出 Figure1B_PanGenome_Jaccard_PCoA.png\n")
 ```
-
-##### Figure 1A & 1B 輸出結果：泛基因體 MDS 與 Jaccard PCoA 分群圖
+![Figure 1B: Jaccard PCoA of Klebsiella Accessory Genome](Figure1B_PanGenome_Jaccard_PCoA.png)
+```
+```
+##### Figure 1A & 1B 輸出結果比較：泛基因體 MDS 與 Jaccard PCoA 分群圖
 
 ![Figure 1A: MDS Plot of Klebsiella Accessory Genome](Figure1A_PanGenome_MDS.png)
 
