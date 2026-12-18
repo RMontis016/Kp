@@ -14,8 +14,6 @@ knitr::opts_chunk$set(
 )
 ```
 
-*練習目標：將 Word 的標題、粗體、編號、表格與 R 程式碼轉成可執行的 .Rmd*
-
 ## 使用說明
 
 本文件以分析克雷白氏家族的全基因定序，比較台灣本土（2025 年海洋大學篩選）克雷白氏家族中的 *Klebsiella pneumoniae*、*Klebsiella quasipneumoniae* 跟 *Klebsiella variicola* 的基因差異。
@@ -24,7 +22,8 @@ knitr::opts_chunk$set(
 
 * **背景介紹：** 在我們的生活中存在著許多微生物，有些對人體並非有害，則有些會造成人致病，現在最廣為常見的治療法即是用抗生素達到抑制或根治症狀，但也隨著抗生素使用頻率增加，菌株攜帶各種抗藥基因來減少抗藥效果，其中又以六大類型的菌株最為棘手，包含 *Enterococcus faecalis*（資訊圖表標示為 *Enterococcus faecium*）、*Staphylococcus aureus*、*Klebsiella pneumoniae*、*Acinetobacter baumannii*、*Pseudomonas aeruginosa*、*Enterobacter* sp. — 簡稱 **ESKAPE**，他們容易造成集體感染（社區感染與臨床感染）的同時攜帶多種抗藥基因。
 
-> **註：** 原始 Word 文件於此處附有一張「全球 6 大面臨無藥可用抗藥菌（ESKAPE）」資訊圖表（資料來源：林口長庚醫院兒童感染科 邱政洵教授）。若需在 GitHub 報告中顯示該圖片，請將圖片另存至專案資料夾（例如 `images/eskape.png`）並以 `![ESKAPE](images/eskape.png)` 嵌入。
+![全球 6 大面臨無藥可用抗藥菌（ESKAPE）](images/ESKAPE.png)
+*(註：請將 `images/ESKAPE.png` 替換為您 GitHub 儲存庫中該圖片的實際相對路徑或檔案名稱)*
 
 * **主要目的：** 載入台灣克雷白氏家族的基因體，運用 MDS Plot、Heatmap，分析其相聯基因（acc gene）的關聯性、攜帶的抗藥基因（AMR gene）、毒性因子（VF），並且經過 `fry` 統計測驗比較各菌株的差異性。
 
@@ -34,9 +33,9 @@ knitr::opts_chunk$set(
 
 1. 讀取樣本清單（`targets`）
 2. 基因有無矩陣（0/1 Matrix）與泛基因體過濾
-3. MDS 分析
-4. 克雷白氏家族差異基因檢定作圖
-5. `fry` 比較與輸出 Excel
+3. MDS 分析與作圖
+4. 克雷白氏家族差異基因檢定作圖和 CSV 輸出
+5. `fry` 比較
 
 ### Part 2：比較各菌株的抗藥性、毒性因子
 
@@ -49,9 +48,10 @@ knitr::opts_chunk$set(
 
 ## 3. 克雷白氏家族全基因體資料
 
-下表為海洋大學 2025 年上傳的環境克雷白氏菌的全基因定序資料，可於 NCBI BioProject 頁面（<https://www.ncbi.nlm.nih.gov/bioproject/?term=PRJNA1242982>）檢視與下載，內含 **67 株**經過鑑定的克雷白氏家族菌株（下表為前 5 筆資料預覽）：
+![NCBI BioProject PRJNA1242982 Sample 資料頁面](images/Sample.png)
+*(註：請將 `images/Sample.png` 替換為您 GitHub 儲存庫中該圖片的實際相對路徑或檔案名稱)*
 
-> **註：** 原始 Word 文件於此處附有一張 NCBI BioProject `PRJNA1242982` 網頁截圖（顯示 Nucleotide 總計 67 筆，包含 WGS master 52 筆與 Genomic DNA 15 筆）。
+下表為海洋大學 2025 年上傳的環境克雷白氏菌的全基因定序資料，可於 NCBI BioProject 頁面（<https://www.ncbi.nlm.nih.gov/bioproject/?term=PRJNA1242982>）檢視與下載，內含 **67 株**經過鑑定的克雷白氏家族菌株（下表為前 5 筆資料預覽）：
 
 | GeneAssembly | Level | WGS Chrs | BioSample | Strain | Taxonomy |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -63,20 +63,27 @@ knitr::opts_chunk$set(
 
 ## 4. R 程式碼
 
-以下程式區塊整合 **Part 1（泛基因體比較、MDS/PCoA、Fisher 精確檢定、熱圖與 FRY 檢定）** 與 **Part 2（抗藥性基因與毒力因子負荷統計、組裝完整度比較及共存熱圖）**。執行時需確保工作目錄內存在 `PRJNA1242982_AssemblyDetails.txt`；若尚未放入真實的泛基因體矩陣（`gene_presence_absence.Rtab`）或抗藥／毒力矩陣（`amr_vf_matrix.csv`），程式會自動建立符合 67 株菌結構的示範矩陣以完成流程驗證。
+以下程式區塊保留您修改後的完整邏輯，執行泛基因體比較（Part 1：MDS/PCoA、Fisher 精確檢定、Top 35 差異基因熱圖與 FRY 檢定）及抗藥性與毒力因子分析（Part 2：基因負荷檢定、組裝品質影響評估與共存熱圖）。執行前請確認工作目錄內已放置 `PRJNA1242982_AssemblyDetails.txt`。
 
-```{r kp-comparative-genomics}
+```{r klebsiella-analysis}
 # ### ============================================================================
 ### 克雷白氏菌複合群（PRJNA1242982, n = 67）泛基因體比較與 R 視覺化流程
 ### 銜接課堂 edgeR / limma 物件結構：DGEList -> MDS/PCoA -> 差異基因 -> heatmap.2
 ### ============================================================================
-# 0. 載入所需套件（若缺少 gplots 請先執行 install.packages("gplots")）
+# 0. 載入所需套件
+# 1. 安裝 CRAN 套件（報告編譯、繪圖與資料整理）
+install.packages(c("rmarkdown", "knitr", "ggplot2", "gplots", "dplyr"))
+# 2. 安裝 Bioconductor 套件（基因體分析）
+if (!require("BiocManager", quietly = TRUE))
+  install.packages("BiocManager")
+BiocManager::install(c("edgeR", "limma"))
+#確認套件是否安裝完整
 suppressPackageStartupMessages({
-  library(edgeR)
-  library(limma)
-  library(gplots)
-  library(dplyr)
-})
+       library(edgeR)
+       library(limma)
+       library(gplots)
+       library(dplyr)
+     })
 # ==============================================================================
 # 步驟 1：讀取樣本清單 (targets) 與基因有無矩陣 (0/1 Matrix)
 # ==============================================================================
@@ -234,7 +241,7 @@ write.csv(res_table, "Table_Kp_vs_Kquasi_Accessory_Genes.csv", row.names = FALSE
 # ==============================================================================
 # 步驟 5：繪製差異基因雙向分群熱圖(直接沿用課堂 gplots::heatmap.2）
 # ==============================================================================
-top35_genes <- res_table$Gene
+top35_genes <- res_table$Gene[1:35]
 heatmap_mat <- y_acc$counts[top35_genes, ]
 # 建立上方物種色條（ColSideColors）
 col_side_colors <- species_colors[as.character(targets[colnames(heatmap_mat), "Species_Code"])]
@@ -286,7 +293,7 @@ con <- makeContrasts(
 )
 # 示範：假設有一組與「抗藥性／代謝」相關的基因集合索引（真實分析可依 COG/KEGG 分類建立 list）
 demo_gene_sets <- list(
-  Set1_Kp_Enriched_Module = which(rownames(y_acc$counts) %in% res_table$Gene),
+  Set1_Kp_Enriched_Module = which(rownames(y_acc$counts) %in% res_table$Gene[1:15]),
   Set2_Random_Accessory   = sample(seq_len(nrow(y_acc$counts)), 20)
 )
 # limma::fry() 可直接吃 0/1 數值矩陣與 design / contrast 
@@ -608,37 +615,69 @@ dev.off()
 cat(">>> 方向二全數表格與 4 張圖表已輸出完成！\n")
 ```
 
-## 5. 預期輸出
+## 5. 預期輸出與結果瀏覽
 
-當 R 程式成功執行並完成 Knit 後，工作目錄與報告中會產生以下圖表與檔案（由於原始程式碼採用 `png()` 與 `ggsave()` 將圖檔輸出至本機目錄，以下使用 Markdown 語法將生成的圖檔自動嵌入 GitHub 報告中）：
+當 R 程式成功執行並完成 Knit 後，報告中將呈現以下圖表與可直接於 GitHub 瀏覽的摘要資料表：
+
+### 5.1 視覺化分析圖表
 
 * **兩張克雷白氏家族基因體的 MDS / PCoA plot 圖：**
-  * `Figure1A_PanGenome_MDS.png`（基於附屬基因組成的 MDS 分群圖）
-  * `Figure1B_PanGenome_Jaccard_PCoA.png`（基於 Jaccard 距離的 PCoA 分群圖）
+  * `Figure1A_PanGenome_MDS.png`
+  * `Figure1B_PanGenome_Jaccard_PCoA.png`
 
-  ![Figure 1A Pan-Genome MDS](Figure1A_PanGenome_MDS.png)
-  ![Figure 1B Jaccard PCoA](Figure1B_PanGenome_Jaccard_PCoA.png)
+![MDS Plot of Klebsiella Accessory Genome](Figure1A_PanGenome_MDS.png)
 
-* **一張克雷白氏家族基因關聯性的 Heatmap（以及一張 AMR/VF 共存熱圖）：**
-  * `Figure2_Top35_Species_Genes_Heatmap.png`（前 35 個物種特異性附屬基因雙向分群熱圖）
-  * `Figure4_AMR_VF_Cooccurrence_Heatmap.png`（抗藥基因與毒力因子共存分群熱圖）
+![Jaccard PCoA of Klebsiella Accessory Genome](Figure1B_PanGenome_Jaccard_PCoA.png)
 
-  ![Figure 2 Top 35 Species Genes Heatmap](Figure2_Top35_Species_Genes_Heatmap.png)
-  ![Figure 4 AMR VF Co-occurrence Heatmap](Figure4_AMR_VF_Cooccurrence_Heatmap.png)
+* **克雷白氏家族基因關聯性的 Heatmap（含附屬基因熱圖與 AMR/VF 共存熱圖）：**
+  * `Figure2_Top35_Species_Genes_Heatmap.png`
+  * `Figure4_AMR_VF_Cooccurrence_Heatmap.png`
 
-* **一張克雷白氏家族的抗藥性（Antimicrobial Resistance）與毒性因子（Virulence Factor）盒狀圖（Box plot），以及抗生素類別堆疊圖：**
-  * `Figure3A_AMR_VF_Species_Boxplot.png`（跨物種抗藥與毒力基因數量比較分面箱型圖）
-  * `Figure3C_AMR_Class_Composition.png`（各物種抗生素類別平均攜帶基因組成堆疊長條圖）
+![Top 35 Species-Specific Accessory Genes](Figure2_Top35_Species_Genes_Heatmap.png)
 
-  ![Figure 3A AMR and VF Boxplot](Figure3A_AMR_VF_Species_Boxplot.png)
-  ![Figure 3C AMR Class Composition](Figure3C_AMR_Class_Composition.png)
+![AMR & Virulence Factor Co-occurrence Profile](Figure4_AMR_VF_Cooccurrence_Heatmap.png)
 
-* **一張完整基因跟片段基因抗藥性比較圖：**
-  * `Figure3B_AMR_Assembly_Quality.png`（高完整度基因組與草圖基因組的抗藥基因偵測數比較箱型圖）
+* **克雷白氏家族的抗藥性（Antimicrobial Resistance）與毒性因子（Virulence Factor）盒狀圖與抗生素類別組成圖：**
+  * `Figure3A_AMR_VF_Species_Boxplot.png`
+  * `Figure3C_AMR_Class_Composition.png`
 
-  ![Figure 3B Assembly Quality](Figure3B_AMR_Assembly_Quality.png)
+![AMR & Virulence Gene Burden Across Klebsiella Species](Figure3A_AMR_VF_Species_Boxplot.png)
 
-* **統計檢定與 CSV 摘要表格輸出：**
-  * `Table_Kp_vs_Kquasi_Accessory_Genes.csv`（*K. pneumoniae* 與 *K. quasipneumoniae* 附屬基因 Fisher 精確檢定結果表）
-  * `Table_WKP_AMR_VF_Summary.csv`（67 株克雷白氏菌抗藥性基因數、毒力因子數與高風險匯聚菌株標記總表）
-  * Console 輸出程式碼執行統計摘要與 `fry()` 功能模組檢定結果。
+![Average AMR Gene Composition by Antibiotic Class](Figure3C_AMR_Class_Composition.png)
+
+* **完整基因跟片段基因抗藥性比較圖：**
+  * `Figure3B_AMR_Assembly_Quality.png`
+
+![Impact of Assembly Completeness on AMR Gene Recovery](Figure3B_AMR_Assembly_Quality.png)
+
+---
+
+### 5.2 輸出 CSV 檔案直接瀏覽
+
+以下兩個區塊讀取前一步驟輸出的 CSV 檔案（`Table_Kp_vs_Kquasi_Accessory_Genes.csv` 與 `Table_WKP_AMR_VF_Summary.csv`），並透過 `knitr::kable()` 轉換為 Markdown 表格，方便在 GitHub 報告頁面中直接瀏覽內容（同時保留完整 CSV 檔案下載連結）：
+
+#### (1) `Kp` vs. `Kquasi` 最顯著的前 10 個物種差異基因（`Table_Kp_vs_Kquasi_Accessory_Genes.csv`）
+
+* 完整檔案下載：[Table_Kp_vs_Kquasi_Accessory_Genes.csv](Table_Kp_vs_Kquasi_Accessory_Genes.csv)
+
+```{r display-csv-1}
+csv1 <- read.csv("Table_Kp_vs_Kquasi_Accessory_Genes.csv", stringsAsFactors = FALSE)
+knitr::kable(
+  head(csv1[, c("Gene", "Kp_Pct", "Kquasi_Pct", "OddsRatio", "PValue", "FDR")], 10),
+  row.names = FALSE,
+  caption = "Top 10 Significant Species-Specific Accessory Genes (Kp vs. Kquasi)"
+)
+```
+
+#### (2) 克雷白氏家族 67 株菌抗藥性與毒力因子負荷總表（`Table_WKP_AMR_VF_Summary.csv`）
+
+* 完整檔案下載：[Table_WKP_AMR_VF_Summary.csv](Table_WKP_AMR_VF_Summary.csv)
+
+```{r display-csv-2}
+csv2 <- read.csv("Table_WKP_AMR_VF_Summary.csv", stringsAsFactors = FALSE)
+knitr::kable(
+  csv2[, c("Strain", "Level", "Taxonomy", "Species_Code", "Assembly_Quality", "AMR_Count", "VF_Count", "Convergent_CR_hvKp")],
+  row.names = FALSE,
+  caption = "Summary of AMR & Virulence Gene Burden Across All 67 Klebsiella Isolates"
+)
+```
