@@ -23,7 +23,6 @@ knitr::opts_chunk$set(
 * **背景介紹：** 在我們的生活中存在著許多微生物，有些對人體並非有害，則有些會造成人致病，現在最廣為常見的治療法即是用抗生素達到抑制或根治症狀，但也隨著抗生素使用頻率增加，菌株攜帶各種抗藥基因來減少抗藥效果，其中又以六大類型的菌株最為棘手，包含 *Enterococcus faecalis*（資訊圖表標示為 *Enterococcus faecium*）、*Staphylococcus aureus*、*Klebsiella pneumoniae*、*Acinetobacter baumannii*、*Pseudomonas aeruginosa*、*Enterobacter* sp. — 簡稱 **ESKAPE**，他們容易造成集體感染（社區感染與臨床感染）的同時攜帶多種抗藥基因。
 
 ![全球 6 大面臨無藥可用抗藥菌（ESKAPE）](ESKAPE.jpg)
-*(註：請將 `images/ESKAPE.png` 替換為您 GitHub 儲存庫中該圖片的實際相對路徑或檔案名稱)*
 
 * **主要目的：** 載入台灣克雷白氏家族的基因體，運用 MDS Plot、Heatmap，分析其相聯基因（acc gene）的關聯性、攜帶的抗藥基因（AMR gene）、毒性因子（VF），並且經過 `fry` 統計測驗比較各菌株的差異性。
 
@@ -48,8 +47,7 @@ knitr::opts_chunk$set(
 
 ## 3. 克雷白氏家族全基因體資料
 
-![NCBI BioProject PRJNA1242982 Sample 資料頁面](images/Sample.png)
-*(註：請將 `images/Sample.png` 替換為您 GitHub 儲存庫中該圖片的實際相對路徑或檔案名稱)*
+![NCBI BioProject PRJNA1242982 Sample 資料頁面](Sample.png)
 
 下表為海洋大學 2025 年上傳的環境克雷白氏菌的全基因定序資料，可於 NCBI BioProject 頁面（<https://www.ncbi.nlm.nih.gov/bioproject/?term=PRJNA1242982>）檢視與下載，內含 **67 株**經過鑑定的克雷白氏家族菌株（下表為前 5 筆資料預覽）：
 
