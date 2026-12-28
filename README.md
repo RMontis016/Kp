@@ -342,7 +342,9 @@ fry_pan <- fry(y_acc$counts, index = demo_gene_sets, design = design, contrast =
 cat("\n--- [步驟 6: 泛基因體功能模組 FRY 檢定結果] ---\n")
 print(fry_pan)
 ```
-
+                        NGenes Direction       PValue          FDR PValue.Mixed    FDR.Mixed
+Set1_Kp_Enriched_Module     15      Down 1.056204e-06 2.112408e-06 1.857840e-15 3.715681e-15
+Set2_Random_Accessory       20        Up 9.858038e-02 9.858038e-02 5.732105e-04 5.732105e-04
 ---
 
 ### Part 2：抗藥性基因與毒力因子圖譜分析
